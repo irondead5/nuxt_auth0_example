@@ -1,20 +1,31 @@
 <script setup lang="ts">
 const route = useRoute()
+const authStore = useAuthStore()
 
-const items = computed(() => [{
-  label: 'Docs',
-  to: '/docs',
-  active: route.path.startsWith('/docs')
-}, {
-  label: 'Pricing',
-  to: '/pricing'
-}, {
-  label: 'Blog',
-  to: '/blog'
-}, {
-  label: 'Changelog',
-  to: '/changelog'
-}])
+const items = computed(() => {
+  const menu = [
+    { label: 'Inicio', to: '/' },
+    { label: 'Servicios', to: '/#services' },
+    { label: 'Contacto', to: '/#about' }
+  ]
+
+  if (authStore.user?.user_roles?.length) {
+    menu.push({
+      label: 'Archivos',
+      to: '/files'
+    })
+  }
+
+  if (authStore.user?.user_roles?.includes('admin')) {
+    menu.push({
+      label: 'Roles',
+      to: '/roles'
+    })
+  }
+
+  // console.log(authStore.user)
+  return menu
+})
 </script>
 
 <template>
@@ -23,39 +34,32 @@ const items = computed(() => [{
       <NuxtLink to="/">
         <AppLogo class="w-auto h-6 shrink-0" />
       </NuxtLink>
-      <TemplateMenu />
     </template>
 
-    <UNavigationMenu
-      :items="items"
-      variant="link"
-    />
-
     <template #right>
-      <UColorModeButton />
-
-      <UButton
-        icon="i-lucide-log-in"
-        color="neutral"
-        variant="ghost"
-        to="/login"
-        class="lg:hidden"
+      <UNavigationMenu
+        :items="items"
+        variant="link"
+        class="hidden lg:inline"
       />
 
       <UButton
-        label="Sign in"
-        color="neutral"
-        variant="outline"
-        to="/login"
-        class="hidden lg:inline-flex"
-      />
-
-      <UButton
-        label="Sign up"
+        v-if="!authStore.user?.name"
+        label="Ingresar"
         color="neutral"
         trailing-icon="i-lucide-arrow-right"
         class="hidden lg:inline-flex"
-        to="/signup"
+        external
+        to="/auth/login"
+      />
+
+      <UButton
+        v-if="authStore.user?.name"
+        color="neutral"
+        trailing-icon="i-lucide-log-out"
+        class="hidden lg:inline-flex"
+        external
+        to="/auth/logout"
       />
     </template>
 
@@ -69,15 +73,7 @@ const items = computed(() => [{
       <USeparator class="my-6" />
 
       <UButton
-        label="Sign in"
-        color="neutral"
-        variant="subtle"
-        to="/login"
-        block
-        class="mb-3"
-      />
-      <UButton
-        label="Sign up"
+        label="Ingresar"
         color="neutral"
         to="/signup"
         block
